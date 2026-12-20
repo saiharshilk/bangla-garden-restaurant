@@ -1,7 +1,7 @@
 import * as T from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Lightformer, useGLTF } from "@react-three/drei";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ImprovedNoise } from "three/examples/jsm/math/ImprovedNoise.js";
 const noise = new ImprovedNoise(),
   rand = Math.random,
@@ -291,6 +291,7 @@ function build(source: T.Group, id: number) {
     let body = source.clone();
     body.traverse((o: any) => {
       if (o.isMesh) {
+        o.geometry = o.geometry.clone();
         o.material = copper;
         let v = o.geometry.attributes.position,
           uv = [];
@@ -489,11 +490,23 @@ function build(source: T.Group, id: number) {
       ball(layers[j], "#e9b66b", 0, j * 0.078 - 0.2, 0, 1.27, 0.069, 1.27);
   return { root, lid, layers, spoon };
 }
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Model({ id, progress, open, drag, zoom }: any) {
   const { scene } = useGLTF(import.meta.env.BASE_URL + "handi.glb");
   const { root, lid, layers, spoon } = useMemo(
     () => build(scene, id),
     [scene, id],
+  );
+  useEffect(
+    () => () => {
+      root.traverse((o: any) => {
+        o.geometry?.dispose();
+        o.material?.bumpMap?.dispose();
+        o.material?.dispose();
+        if (o.isInstancedMesh) o.dispose();
+      });
+    },
+    [root],
   );
   const steam = useRef<any>(null);
   useFrame(({ clock }, dt) => {
@@ -511,7 +524,7 @@ function Model({ id, progress, open, drag, zoom }: any) {
     root.rotation.y +=
       (drag.current +
         0.18 * f +
-        (id >= 6 ? 0.22 * Math.sin(clock.elapsedTime) : 0) -
+        (id >= 6 && !reduced ? 0.22 * Math.sin(clock.elapsedTime) : 0) -
         root.rotation.y) *
       k;
     root.rotation.x +=
@@ -571,11 +584,21 @@ export default function Scene({
   zoom = 1,
   swipe,
 }: any) {
+  const box = useRef<HTMLDivElement>(null),
+    [seen, observe] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([x]) => observe(x.isIntersecting), {
+      rootMargin: "120px",
+    });
+    io.observe(box.current!);
+    return () => io.disconnect();
+  }, []);
   const drag = useRef(0),
     start = useRef(0),
     [active, set] = useState(false);
   return (
     <div
+      ref={box}
       className="scene"
       onPointerDown={(e) => {
         start.current = e.clientX;
@@ -595,6 +618,7 @@ export default function Scene({
       }}
     >
       <Canvas
+        frameloop={seen ? "always" : "never"}
         orthographic
         camera={{ position: [0, 0, 8], zoom: 100 }}
         onCreated={({ camera, size }) => {

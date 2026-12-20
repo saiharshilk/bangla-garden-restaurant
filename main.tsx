@@ -84,11 +84,16 @@ function Logo() {
     </Link>
   );
 }
+const webgl = !!document.createElement("canvas").getContext("webgl2");
 function Art({ children, ...props }: any) {
   return (
     <div className="art">
       <Suspense fallback={<img width="57" src="./leaf.svg" />}>
-        <Scene {...props} />
+        {webgl ? (
+          <Scene {...props} />
+        ) : (
+          <img width="110" alt="Bangla Garden" src="./leaf.svg" />
+        )}
       </Suspense>
       {children}
     </div>
@@ -519,6 +524,16 @@ function App() {
   ));
   return (
     <Lang.Provider value={bn}>
+      <a
+        href="#content"
+        className="jump"
+        onClick={(e) => {
+          e.preventDefault();
+          document.querySelector("main")?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <header onKeyDown={(e) => e.key === "Escape" && toggle(false)}>
         <Logo />
         <nav className={menu ? "visible" : ""}>
@@ -540,7 +555,7 @@ function App() {
           {menu ? <X /> : <Menu />}
         </button>
       </header>
-      <main key={path}>
+      <main tabIndex={-1} id="content" key={path}>
         {[<Home />, <List />, <Explorer kind={2} />, <Visit />, <List help />][
           i
         ] || <Home />}

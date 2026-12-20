@@ -570,3 +570,16 @@ iframe {
     inset: 67% 10% 16%;
   }
 }
+.jump:not(:focus) {
+  position: absolute;
+  left: -9999px;
+}
+.jump:focus {
+  position: fixed;
+  top: 0;
+  background: white;
+  z-index: 12;
+}
+main:focus {
+  outline: none;
+}

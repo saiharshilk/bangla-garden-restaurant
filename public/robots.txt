@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://saiharshilk.github.io/bangla-garden-restaurant/sitemap.xml
