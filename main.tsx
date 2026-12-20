@@ -125,33 +125,50 @@ function Home() {
     <>
       <div className="track">
         <div className="hero">
-          <div className="intro">
-            <small>
-              ✳　{t("Bangladeshi Kitchen|বাংলাদেশি রান্না")}　·　
-              {t("The Bronx, New York|ব্রঙ্কস, নিউ ইয়র্ক")}
-            </small>
-            <h1>
-              Bangla
-              <br />
-              Garden<em>.</em>
-            </h1>
-            <div className="bn">বাংলা গার্ডেন</div>
-            <h3>{t("Good food grows here.|ভালো খাবারের শুরু এখানেই।")}</h3>
-            <p>
-              {t(
-                "Beef tehari, chicken biryani, grilled kebabs, and the comfort of Bengali cooking on Westchester Avenue.|ওয়েস্টচেস্টার অ্যাভিনিউয়ে গরুর তেহারি, চিকেন বিরিয়ানি, কাবাব আর ঘরোয়া বাঙালি রান্না।",
-              )}
-            </p>
-            <div className="actions">
-              <MenuLink />
-              <Directions plain />
+          {explode ? (
+            <div className="inside fade">
+              <small>হাঁড়ির ভেতরে</small>
+              <h2>{t("Inside the handi.|হাঁড়ির ভেতরে")}</h2>
+              {[
+                "Rice forms the base, with tender pieces of beef tucked between the grains.|ঝরঝরে ভাতের মাঝে নরম গরুর মাংস।",
+                "Green chilies add a bright heat. Fried onions bring sweetness and crunch.|কাঁচা মরিচে ঝাঁজ আর বেরেস্তায় মিষ্টি মচমচে স্বাদ।",
+                "Whole spices release their fragrance as the rice steams.|ভাপে গোটা মসলার গন্ধ ভাতে মিশে যায়।",
+              ].map((x) => (
+                <p key={x}>{t(x)}</p>
+              ))}
+              <Link className="cta" to="/kitchen">
+                {t("Explore Our Kitchen|রান্নাঘর দেখুন")} ↗
+              </Link>
             </div>
-            <a className="rating" href={b.reviews}>
-              {b.score} <Star fill="#df9b19" color="#df9b19" />{" "}
-              {t("on Google|গুগলে")}　·　{b.count} {t("reviews|রিভিউ")}　·　
-              {b.price} {t("per person|জনপ্রতি")}
-            </a>
-          </div>
+          ) : (
+            <div className="intro">
+              <small>
+                ✳　{t("Bangladeshi Kitchen|বাংলাদেশি রান্না")}　·　
+                {t("The Bronx, New York|ব্রঙ্কস, নিউ ইয়র্ক")}
+              </small>
+              <h1>
+                Bangla
+                <br />
+                Garden<em>.</em>
+              </h1>
+              <div className="bn">বাংলা গার্ডেন</div>
+              <h3>{t("Good food grows here.|ভালো খাবারের শুরু এখানেই।")}</h3>
+              <p>
+                {t(
+                  "Beef tehari, chicken biryani, grilled kebabs, and the comfort of Bengali cooking on Westchester Avenue.|ওয়েস্টচেস্টার অ্যাভিনিউয়ে গরুর তেহারি, চিকেন বিরিয়ানি, কাবাব আর ঘরোয়া বাঙালি রান্না।",
+                )}
+              </p>
+              <div className="actions">
+                <MenuLink />
+                <Directions plain />
+              </div>
+              <a className="rating" href={b.reviews}>
+                {b.score} <Star fill="#df9b19" color="#df9b19" />{" "}
+                {t("on Google|গুগলে")}　·　{b.count} {t("reviews|রিভিউ")}　·　
+                {b.price} {t("per person|জনপ্রতি")}
+              </a>
+            </div>
+          )}
           <Art {...{ progress, open, toggle }}>
             <div className="arch" />
             {explode ? (
@@ -167,8 +184,16 @@ function Home() {
                 ))}
               </aside>
             ) : (
-              <button className="lift" onClick={toggle}>
-                {open
+              <button
+                className="lift"
+                onClick={() => {
+                  if (progress.current > 0.15) {
+                    window.scrollTo(0, 0);
+                    set(false);
+                  } else toggle();
+                }}
+              >
+                {open || progress.current > 0.15
                   ? t("Close the lid|ঢেকে দিন")
                   : t("Lift the lid|ঢাকনা তুলুন")}
                 <svg viewBox="0 0 92 53">

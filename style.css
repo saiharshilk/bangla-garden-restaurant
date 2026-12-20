@@ -583,3 +583,12 @@ iframe {
 main:focus {
   outline: none;
 }
+.inside p {
+  margin: 18px 0;
+}
+.inside a {
+  margin-top: 16px;
+}
+header:has(+ main .inside) {
+  height: 68px;
+}
